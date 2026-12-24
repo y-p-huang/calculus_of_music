@@ -10,17 +10,6 @@ This material was originally created by Dr. Pepper Yitong Huang as a Google
 Colab notebook. It has been adapted into a user-friendly website with the help
 of Claude Code.
 
-## Publish the site
-
-1. In this repository on GitHub, open **Settings > Pages**.
-2. Under **Build and deployment**, choose **Deploy from a branch**.
-3. Choose the branch `main` and the folder `/ (root)`, then **Save**.
-4. After a minute or two, the page shows the web address to give students.
-
-Publishing from a private repository needs a paid GitHub plan. The repository
-stays private, but the published site (including the sound clips) can be opened
-by anyone who has the address.
-
 ## Change the due dates
 
 Open `index.html`, search for `EDIT DUE DATES HERE`, and replace the two lines
@@ -45,12 +34,6 @@ LaTeX between dollar signs, and are typeset by KaTeX, which loads from the web.
 notebook uses: five seconds starting at the midpoint, mixed to one channel.
 Clip 7 is shorter because the original recording is only 4.4 seconds long. To
 swap a clip, replace the file and keep its name.
-
-## Try it on your own computer
-
-Opening `index.html` by double-clicking works for everything except the
-built-in clips in Section 6. To test those too, run this in this folder and
-open <http://localhost:8000>:
 
 ```
 python3 -m http.server 8000
