@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Section 3: Real Sound Is a Messy Wave | Calculus of Music</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M2 16C7-4 11-4 16 16S25 36 30 16' fill='none' stroke='%23257de0' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" integrity="sha384-n8MVd4RsNIU0tAv4ct0nTaAbDJwPJzDEaqSD1odI+WdtXRGWt2kTvGFasHpSy3SV" crossorigin="anonymous">
+<link rel="stylesheet" href="assets/css/style.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js" integrity="sha384-XjKyOOlGwcjNTAIQHIpgOno0Hl1YQqzUOEleOLALmuqehneUG+vnGctmUb0ZY0l8" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" integrity="sha384-+VBxd3r6XgURycqtZ117nYw44OOcIax56Z4dCRWbxyPt0Koah1uHoK0o4+/RRE05" crossorigin="anonymous"></script>
+<script defer src="assets/js/math.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="keys-wrap">
+  <nav class="keys" aria-label="Project pages">
+    <a href="index.html"><span class="n">Start</span><span class="t">Guidelines</span></a>
+    <a href="section-1.html"><span class="n">1</span><span class="t">Sine waves</span></a>
+    <a href="section-2.html"><span class="n">2</span><span class="t">Coefficients</span></a>
+    <a href="section-3.html" aria-current="page"><span class="n">3</span><span class="t">Messy waves</span></a>
+    <a href="section-4.html"><span class="n">4</span><span class="t">Spectrum</span></a>
+    <a href="section-5.html"><span class="n">5</span><span class="t">Filtering</span></a>
+    <a href="section-6.html"><span class="n">6</span><span class="t">Your audio</span></a>
+  </nav>
+</div>
+
+<main id="main">
+<h1>Real Sound Is a Messy Wave</h1>
+
+<section class="tasks" aria-labelledby="your-tasks">
+  <h2 id="your-tasks">Your tasks in Section 3</h2>
+  <ul>
+    <li><span class="tag listen">Listen</span><span><a href="#tone">Play a piano-like tone</a> and look at its waveform.</span></li>
+    <li><span class="tag talk">Discuss</span><span><a href="#questions">Two questions</a> about what you see.</span></li>
+  </ul>
+</section>
+
+<p>A computer represents sound as a list of numbers: a measurement of air pressure, recorded thousands of times per second. This is called the <strong>waveform</strong>.</p>
+
+<p>For a pure tuning fork, the waveform looks like a nearly perfect sine wave. For a violin or a human voice, it looks much more complicated: irregular, bumpy, but <em>still periodic</em> if the note is held steady.</p>
+
+<p>Let's generate a synthetic “instrument-like” tone and look at its waveform. (You'll use a real recording in <a href="section-6.html">Section 6</a>.)</p>
+
+<section class="box listen" id="tone">
+  <header>Listen: a realistic-sounding tone from a piano</header>
+  <div class="body">
+    <div class="actions"><button class="play" id="play" type="button"><span class="play-text">Play the tone</span></button></div>
+    <div class="control">
+      <div class="row"><label for="f">Fundamental frequency</label><output id="f-out" for="f"></output></div>
+      <input type="range" id="f" min="130" max="520" step="1">
+    </div>
+    <div class="chips">
+      <button class="chip" type="button" data-f="261.63">Middle C, 261.63 Hz</button>
+      <button class="chip" type="button" data-f="392">G4, 392 Hz</button>
+      <button class="chip" type="button" data-f="440">A4, 440 Hz</button>
+    </div>
+    <div id="plot"></div>
+  </div>
+</section>
+
+<details class="code"><summary>See the Python code (optional)</summary>
+<p class="soft small">This is the original code from the Colab notebook, for the curious. You never need to run or change it.</p>
+<pre><code># CREATE AND PLOT A REALISTIC-SOUNDING TONE
+# This tone is built from a fundamental frequency plus several harmonics,
+# mimicking how a real instrument sounds.
+
+sample_rate = 44100  # standard CD quality: 44,100 samples per second
+duration    = 1.5    # seconds
+
+fundamental = 261.63  # ← CHANGE THIS: Hz. Middle C = 261.63, A4 = 440, G4 = 392
+
+t = np.linspace(0, duration, int(sample_rate * duration), endpoint=False)
+
+# Each row: [amplitude, frequency_multiplier, phase]
+# The fundamental is 1×, harmonics are 2×, 3×, 4×, 5×, ...
+components = [
+    [1.00,  1, 0.00],   # fundamental
+    [0.50,  2, 0.20],   # 2nd harmonic
+    [0.33,  3, 0.40],   # 3rd harmonic
+    [0.20,  4, 0.10],   # 4th harmonic
+    [0.15,  5, 0.30],   # 5th harmonic
+    [0.10,  6, 0.50],   # 6th harmonic
+    [0.08,  7, 0.60],   # 7th harmonic
+]
+
+# Sum all the components
+wave = np.zeros_like(t)
+for amp, mult, phase in components:
+    wave += amp * np.sin(2 * np.pi * fundamental * mult * t + phase)
+
+# Normalize so the maximum value is 0.9 (prevents clipping)
+wave = 0.9 * wave / np.abs(wave).max()
+
+# Plot the first 0.02 seconds (so we can actually see the wave shape)
+mask = t &lt; 0.02
+fig, ax = plt.subplots(figsize=(11, 3))
+ax.plot(t[mask] * 1000, wave[mask], color='darkorange', linewidth=1.5)
+ax.set_xlabel('Time (milliseconds)')
+ax.set_ylabel('Amplitude')
+ax.set_title(f'Waveform of a tone at {fundamental} Hz (first 20 ms shown)')
+plt.tight_layout()
+plt.show()
+
+# Play the sound!
+print(f"Playing tone: fundamental = {fundamental} Hz")
+display(Audio(wave, rate=sample_rate))</code></pre>
+</details>
+
+<section class="box talk" id="questions">
+  <header>Discuss with your group</header>
+  <div class="body">
+    <ol>
+      <li><p><strong>Look at the waveform.</strong> Does it look like a simple $\sin(t)$? Why not?</p></li>
+      <li><p><strong>Key question.</strong> If this wave is a sum of sine waves, can we <em>figure out</em> what those components are just by looking at the waveform?</p></li>
+    </ol>
+  </div>
+</section>
+
+<h2>What's going on</h2>
+
+<p>The waveform looks bumpy and irregular because it is a <em>sum of several sine waves</em>: the <strong>fundamental</strong> plus its <strong>harmonics</strong>. Each instrument has a characteristic “harmonic fingerprint” that makes it sound different even when playing the same pitch.</p>
+
+<p>Figuring out what those components are is exactly what the Fourier transform does. That's next.</p>
+
+  <nav class="pager" aria-label="Previous and next section">
+    <a class="prev" href="section-2.html"><span>Previous</span>Section 2: Where Do the Coefficients Come From?</a>
+    <a class="next" href="section-4.html"><span>Next</span>Section 4: The Fourier Spectrum</a>
+  </nav>
+</main>
+
+<footer class="site">
+  <p>Created by Dr. Pepper Yitong Huang at Smith College. These notes are free to reuse and adapt for educational context. Feedback and suggestions on how to improve these materials are welcome: <a href="mailto:yhuang86@smith.edu">yhuang86@smith.edu</a>.</p>
+</footer>
+<script src="assets/js/fourier.js"></script>
+<script src="assets/js/sound.js"></script>
+<script src="assets/js/plot.js"></script>
+<script src="assets/js/tone.js"></script>
+</body>
+</html>

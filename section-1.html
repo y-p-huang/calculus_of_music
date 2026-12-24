@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Section 1: What Is a Sine Wave? | Calculus of Music</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M2 16C7-4 11-4 16 16S25 36 30 16' fill='none' stroke='%23257de0' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" integrity="sha384-n8MVd4RsNIU0tAv4ct0nTaAbDJwPJzDEaqSD1odI+WdtXRGWt2kTvGFasHpSy3SV" crossorigin="anonymous">
+<link rel="stylesheet" href="assets/css/style.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js" integrity="sha384-XjKyOOlGwcjNTAIQHIpgOno0Hl1YQqzUOEleOLALmuqehneUG+vnGctmUb0ZY0l8" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" integrity="sha384-+VBxd3r6XgURycqtZ117nYw44OOcIax56Z4dCRWbxyPt0Koah1uHoK0o4+/RRE05" crossorigin="anonymous"></script>
+<script defer src="assets/js/math.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="keys-wrap">
+  <nav class="keys" aria-label="Project pages">
+    <a href="index.html"><span class="n">Start</span><span class="t">Guidelines</span></a>
+    <a href="section-1.html" aria-current="page"><span class="n">1</span><span class="t">Sine waves</span></a>
+    <a href="section-2.html"><span class="n">2</span><span class="t">Coefficients</span></a>
+    <a href="section-3.html"><span class="n">3</span><span class="t">Messy waves</span></a>
+    <a href="section-4.html"><span class="n">4</span><span class="t">Spectrum</span></a>
+    <a href="section-5.html"><span class="n">5</span><span class="t">Filtering</span></a>
+    <a href="section-6.html"><span class="n">6</span><span class="t">Your audio</span></a>
+  </nav>
+</div>
+
+<main id="main">
+<h1>What Is a Sine Wave?</h1>
+
+<section class="tasks" aria-labelledby="your-tasks">
+  <h2 id="your-tasks">Your tasks in Section 1</h2>
+  <ul>
+    <li><span class="tag listen">Listen</span><span><a href="#middle-c">Play middle C</a>, then <a href="#sandbox">change the wave yourself</a>.</span></li>
+    <li><span class="tag talk">Discuss</span><span><a href="#questions">Four questions</a> about amplitude, frequency, and phase. Your answers feed the introduction of your report.</span></li>
+  </ul>
+</section>
+
+<p>You've seen $\sin(x)$ in trigonometry. In the context of sound, sine waves represent <strong>pure tones</strong>, the simplest, smoothest possible sound. A tuning fork produces almost exactly a pure sine wave.</p>
+
+<p>A sine wave that models a sound in time is written:</p>
+
+$$g(t) = A \sin(2\pi f t + \phi)$$
+
+<p>Each parameter controls something you can <em>see</em> on the graph <strong>and</strong> <em>hear</em> in the sound:</p>
+
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Symbol</th><th>Name</th><th>What it controls (visually)</th></tr></thead>
+  <tbody>
+    <tr><td>$A$</td><td><strong>Amplitude</strong></td><td>Height of the wave</td></tr>
+    <tr><td>$f$</td><td><strong>Frequency</strong> (Hz)</td><td>How compressed or stretched the wave is</td></tr>
+    <tr><td>$\phi$ (“phi”)</td><td><strong>Phase</strong> (radians)</td><td>Horizontal shift left or right</td></tr>
+    <tr><td>$t$</td><td><strong>Time</strong> (seconds)</td><td>The horizontal axis</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p><strong>Hz</strong> stands for <em>hertz</em>, or cycles per second. A frequency of 261.63 Hz means the wave completes 261.63 full oscillations every second. That's <strong>middle C</strong>, the C in the middle of a piano keyboard.</p>
+
+<h2 id="middle-c">Step 1: Hear middle C</h2>
+
+<section class="box listen">
+  <header>Listen: middle C as a pure sine wave</header>
+  <div class="body">
+    <div class="actions"><button class="play" id="play-c" type="button"><span class="play-text">Play middle C</span></button></div>
+    <div id="plot-c"></div>
+    <p class="soft small">Here $A = 1$, $f = 261.63$ Hz, and $\phi = 0$. One full cycle takes $T = 1/f \approx 3.82$ milliseconds. The graph shows only the first 20 milliseconds, because the wave repeats too quickly to see otherwise.</p>
+  </div>
+</section>
+
+<details class="code"><summary>See the Python code (optional)</summary>
+<p class="soft small">This is the original code from the Colab notebook, for the curious. You never need to run or change it.</p>
+<pre><code># PLOT AND PLAY MIDDLE C AS A PURE SINE WAVE
+# This is y(t) = A * sin(2π f t + φ) with A=1, f=261.63 Hz, φ=0
+# Nothing to change here — just run it and listen!
+
+sample_rate = 44100   # samples per second (standard audio quality)
+duration    = 1.5     # seconds
+
+A   = 1            # amplitude
+f   = 261.63          # frequency in Hz — this is middle C
+phi = 0.0             # phase
+
+# Create a time axis with 44,100 points per second
+t_audio = np.linspace(0, duration, int(sample_rate * duration), endpoint=False)
+
+# Compute the sine wave
+wave_C = A * np.sin(2 * np.pi * f * t_audio + phi)
+
+# --- Plot: show the first 20 milliseconds so we can see the wave shape ---
+t_plot  = np.linspace(0, 1, 100000)
+y_plot  = A * np.sin(2 * np.pi * f * t_plot + phi)
+
+fig, ax = plt.subplots(figsize=(10, 3))
+mask = t_plot &lt; 0.02   # only show first 20 ms
+ax.plot(t_plot[mask] * 1000, y_plot[mask], color='steelblue', linewidth=2)
+ax.set_xlabel('Time (milliseconds)')
+ax.set_ylabel('Amplitude')
+ax.set_title(f'Pure sine wave — middle C: A={A}, f={f} Hz, φ={phi}')
+ax.set_ylim(-1.4, 1.4)
+plt.tight_layout()
+plt.show()
+
+print(f"Period T = 1/f = 1/{f} ≈ {1/f*1000:.2f} milliseconds")
+print(f"This wave completes {f} full cycles every second.")
+print()
+print("Playing middle C (pure tone, no harmonics):")
+display(Audio(wave_C, rate=sample_rate, normalize=False))</code></pre>
+</details>
+
+<h2 id="sandbox">Step 2: Change the wave yourself</h2>
+
+<p>Press play, then drag one slider at a time. The sound and the graph change as you drag.</p>
+
+<div class="lab">
+<section class="box listen">
+  <header>Listen: your sine wave</header>
+  <div class="body">
+    <div class="actions">
+      <button class="play" id="play" type="button"><span class="play-text">Play your tone</span></button>
+      <button class="plain" id="reset" type="button">Reset to middle C</button>
+    </div>
+    <div class="control">
+      <div class="row"><label for="A">Amplitude $A$</label><output id="A-out" for="A"></output></div>
+      <input type="range" id="A" min="0" max="1" step="0.05">
+    </div>
+    <div class="control">
+      <div class="row"><label for="f">Frequency $f$</label><output id="f-out" for="f"></output></div>
+      <input type="range" id="f" min="100" max="800" step="1">
+    </div>
+    <div class="control">
+      <div class="row"><label for="phi">Phase $\phi$</label><output id="phi-out" for="phi"></output></div>
+      <input type="range" id="phi" min="0" max="24" step="1">
+      <div class="ends"><span>0</span><span>π</span><span>2π</span></div>
+    </div>
+    <div id="plot"></div>
+    <p class="readout" id="equation" aria-live="off"></p>
+  </div>
+</section>
+
+<section class="box talk" id="questions">
+  <header>Discuss with your group: what does each parameter do audibly?</header>
+  <div class="body">
+    <p>Answer each question before moving on. The buttons set the sliders for you.</p>
+    <ol>
+      <li>
+        <p><strong>Amplitude.</strong> Set $A = 0.1$ and listen. Then set $A = 1.0$ and listen again. What changes in the sound? What changes in the graph?</p>
+        <div class="chips"><button class="chip" type="button" data-set='{"A":0.1}'>A = 0.1</button><button class="chip" type="button" data-set='{"A":1}'>A = 1.0</button></div>
+      </li>
+      <li>
+        <p><strong>Frequency.</strong> Try each of these common notes. Can you hear the pitch go up as $f$ increases?</p>
+        <div class="table-wrap">
+        <table>
+          <thead><tr><th>Note</th><th class="num">Frequency</th><th></th></tr></thead>
+          <tbody>
+            <tr><td>C3 (one octave below middle C)</td><td class="num">130.81&nbsp;Hz</td><td><button class="chip" type="button" data-set='{"f":130.81}' aria-label="Set to C3">Set</button></td></tr>
+            <tr><td>Middle C (C4)</td><td class="num">261.63&nbsp;Hz</td><td><button class="chip" type="button" data-set='{"f":261.63}' aria-label="Set to middle C">Set</button></td></tr>
+            <tr><td>A4 (orchestral tuning standard)</td><td class="num">440.00&nbsp;Hz</td><td><button class="chip" type="button" data-set='{"f":440}' aria-label="Set to A4">Set</button></td></tr>
+            <tr><td>C5 (one octave above middle C)</td><td class="num">523.25&nbsp;Hz</td><td><button class="chip" type="button" data-set='{"f":523.25}' aria-label="Set to C5">Set</button></td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p>Notice that going up one octave <em>doubles</em> the frequency. How does that show up in the graph?</p>
+      </li>
+      <li>
+        <p><strong>Phase.</strong> With $f = 261.63$ and $A = 1.0$, set $\phi = \pi$. Compare the graph to $\phi = 0$. Does the sound change? What about the graph?</p>
+        <div class="chips"><button class="chip" type="button" data-set='{"A":1,"f":261.63,"phi":0}'>φ = 0</button><button class="chip" type="button" data-set='{"A":1,"f":261.63,"phi":12}'>φ = π</button></div>
+      </li>
+      <li>
+        <p><strong>Key question.</strong> Which parameter controls <em>pitch</em>? Which controls <em>loudness</em>? Which has almost no effect on what you hear?</p>
+      </li>
+    </ol>
+  </div>
+</section>
+</div>
+
+<details class="code"><summary>See the Python code (optional)</summary>
+<p class="soft small">This is the original code from the Colab notebook, for the curious. You never need to run or change it.</p>
+<pre><code># EXPERIMENT SANDBOX — change A, f, and phi, then run and listen
+A   = 0.1      # ← CHANGE THIS: amplitude. Try 0.1, 0.5, 1.0
+f   = 261.63   # ← CHANGE THIS: frequency in Hz. Try 130.81, 440.0, 523.25
+phi = 0.0      # ← CHANGE THIS: phase in radians. Try 1.5708 (π/2), 3.14159 (π)
+
+# Build the audio signal and the plot signal
+sample_rate = 44100
+duration    = 1.5
+t_audio = np.linspace(0, duration, int(sample_rate * duration), endpoint=False)
+wave_exp = A * np.sin(2 * np.pi * f * t_audio + phi)
+
+# Plot: show the first 20 milliseconds
+mask = t_audio &lt; 0.02
+
+fig, axes = plt.subplots(1, 2, figsize=(12, 3.2))
+
+# Left: clean waveform
+axes[0].plot(t_audio[mask] * 1000, wave_exp[mask], color='steelblue', linewidth=2)
+axes[0].axhline(0, color='gray', linewidth=0.8, linestyle='--')
+axes[0].set_xlabel('Time (milliseconds)')
+axes[0].set_ylabel('Amplitude')
+axes[0].set_title('Waveform (first 20 ms)')
+axes[0].set_ylim(-1.6, 1.6)
+
+# Right: annotated diagram labeling A and T
+axes[1].plot(t_audio[mask] * 1000, wave_exp[mask], color='steelblue', linewidth=2)
+axes[1].axhline(0, color='gray', linewidth=0.8, linestyle='--')
+
+# Annotate amplitude with a double-headed arrow at the first peak
+peak_t = (np.pi/2 - phi) / (2 * np.pi * f)  # time of first peak
+if 0 &lt;= peak_t &lt;= 0.02:
+    axes[1].annotate('', xy=(peak_t*1000, A), xytext=(peak_t*1000, 0),
+                     arrowprops=dict(arrowstyle='&lt;-&gt;', color='crimson', lw=1.8))
+    axes[1].text(peak_t*1000 + 0.3, A/2, f'A = {A}', color='crimson', fontsize=10, va='center')
+
+# Annotate period T = 1/f
+T = 1 / f
+zero_cross = max(-phi / (2 * np.pi * f), 0.0)
+if zero_cross + T &lt;= 0.02:
+    y_ann = -abs(A) * 0.55
+    axes[1].annotate('', xy=((zero_cross + T)*1000, y_ann),
+                     xytext=(zero_cross*1000, y_ann),
+                     arrowprops=dict(arrowstyle='&lt;-&gt;', color='darkgreen', lw=1.8))
+    axes[1].text((zero_cross + T/2)*1000, y_ann - abs(A)*0.2,
+                 f'T = 1/f = {T*1000:.1f} ms', color='darkgreen', fontsize=9, ha='center')
+
+axes[1].set_xlabel('Time (milliseconds)')
+axes[1].set_title('Amplitude A and period T labeled')
+axes[1].set_ylim(-1.8, 1.8)
+
+fig.suptitle(f'y(t) = {A} · sin(2π · {f} · t + {phi:.4f})', fontsize=12)
+plt.tight_layout()
+plt.show()
+
+print(f"A   = {A}      → peak height on graph")
+print(f"f   = {f} Hz  → period T = {1000/f:.2f} ms")
+print(f"phi = {phi} rad  → wave starts at y(0) = {A * np.sin(phi):.4f}; controls horizontal shift")
+print()
+print("▶ Playing your tone:")
+display(Audio(wave_exp, rate=sample_rate, normalize=False))</code></pre>
+</details>
+
+  <nav class="pager" aria-label="Previous and next section">
+    <a class="prev" href="index.html"><span>Previous</span>Front page</a>
+    <a class="next" href="section-2.html"><span>Next</span>Section 2: Where Do the Coefficients Come From?</a>
+  </nav>
+</main>
+
+<footer class="site">
+  <p>Created by Dr. Pepper Yitong Huang at Smith College. These notes are free to reuse and adapt for educational context. Feedback and suggestions on how to improve these materials are welcome: <a href="mailto:yhuang86@smith.edu">yhuang86@smith.edu</a>.</p>
+</footer>
+<script src="assets/js/sound.js"></script>
+<script src="assets/js/plot.js"></script>
+<script src="assets/js/section-1.js"></script>
+</body>
+</html>

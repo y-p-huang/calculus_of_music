@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Section 6: Your Own Audio | Calculus of Music</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M2 16C7-4 11-4 16 16S25 36 30 16' fill='none' stroke='%23257de0' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" integrity="sha384-n8MVd4RsNIU0tAv4ct0nTaAbDJwPJzDEaqSD1odI+WdtXRGWt2kTvGFasHpSy3SV" crossorigin="anonymous">
+<link rel="stylesheet" href="assets/css/style.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js" integrity="sha384-XjKyOOlGwcjNTAIQHIpgOno0Hl1YQqzUOEleOLALmuqehneUG+vnGctmUb0ZY0l8" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" integrity="sha384-+VBxd3r6XgURycqtZ117nYw44OOcIax56Z4dCRWbxyPt0Koah1uHoK0o4+/RRE05" crossorigin="anonymous"></script>
+<script defer src="assets/js/math.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="keys-wrap">
+  <nav class="keys" aria-label="Project pages">
+    <a href="index.html"><span class="n">Start</span><span class="t">Guidelines</span></a>
+    <a href="section-1.html"><span class="n">1</span><span class="t">Sine waves</span></a>
+    <a href="section-2.html"><span class="n">2</span><span class="t">Coefficients</span></a>
+    <a href="section-3.html"><span class="n">3</span><span class="t">Messy waves</span></a>
+    <a href="section-4.html"><span class="n">4</span><span class="t">Spectrum</span></a>
+    <a href="section-5.html"><span class="n">5</span><span class="t">Filtering</span></a>
+    <a href="section-6.html" aria-current="page"><span class="n">6</span><span class="t">Your audio</span></a>
+  </nav>
+</div>
+
+<main id="main">
+<h1>Putting It All Together: Your Own Audio</h1>
+
+<section class="tasks" aria-labelledby="your-tasks">
+  <h2 id="your-tasks">Your tasks in Section 6</h2>
+  <ul>
+    <li><span class="tag listen">Listen</span><span><a href="#choose">Choose a mystery clip</a> and play the <a href="#game">music recognition game</a>. Your results go in your report.</span></li>
+    <li><span class="tag talk">Discuss</span><span>The <a href="#waveform">waveform</a>, the <a href="#spectrum">spectrum</a>, and <a href="#reflection">four reflection questions</a> after the game.</span></li>
+  </ul>
+</section>
+
+<p>You have now built all the tools you need:</p>
+<ol>
+  <li>A sound is a wave: a function of time.</li>
+  <li>The FFT decomposes that wave into sine components, giving you the <strong>Fourier coefficients</strong> $b_n$ (amplitudes at each frequency).</li>
+  <li>Orthogonality guarantees those coefficients are independent: each one captures exactly one frequency, nothing more.</li>
+  <li>You can <strong>reconstruct</strong> the original sound by summing the sine waves back up.</li>
+</ol>
+<p>In this section you will apply all four steps to a <strong>real audio clip of your choice</strong>.</p>
+
+<h2 id="choose">Step 6.1: Choose your audio clip</h2>
+
+<section class="box listen">
+  <header>Pick a mystery clip</header>
+  <div class="body">
+    <p>Each clip is a few seconds of real audio. You won't hear the original until the end of the game, so there are no spoilers.</p>
+    <div class="chips" id="clips"></div>
+    <details><summary>Use your own audio file instead</summary>
+      <p>Choose any <code>.wav</code> file. The page uses five seconds, starting from the middle of it. Your file stays on your computer; it is not sent anywhere.</p>
+      <input type="file" id="file" accept=".wav,audio/*" aria-label="Choose an audio file">
+    </details>
+    <p id="status" role="status"></p>
+  </div>
+</section>
+
+<details class="code"><summary>See the Python code (optional)</summary>
+<p class="soft small">This is the original code from the Colab notebook, for the curious. You never need to run or change it.</p>
+<pre><code># Run this cell, click 'Choose Files', and select a .wav file from your computer.
+
+from google.colab import files as colab_files
+from scipy.io import wavfile
+
+print("Click 'Choose Files' below to upload a .wav file.")
+uploaded = colab_files.upload()
+
+if uploaded:
+    song_filename =  list(uploaded.keys())[0]
+    sr_song, data_song = wavfile.read(song_filename)
+
+    # Convert stereo → mono by averaging channels
+    if data_song.ndim == 2:
+        data_song = data_song.mean(axis=1)
+
+    # Convert to float and normalize to [-1, 1]
+    data_song = data_song.astype(float)
+    data_song = data_song / np.abs(data_song).max()
+
+    # Take a 5-second clip from the middle of the file
+    clip_seconds = 5
+    clip_samples = clip_seconds * sr_song
+    mid = len(data_song) // 2
+    song_clip = data_song[mid : mid + clip_samples]
+    t_song = np.linspace(0, clip_seconds, len(song_clip), endpoint=False)
+
+    print(f"\n✓ Loaded: {song_filename}")
+    print(f"  Sample rate : {sr_song} Hz")
+    print(f"  Clip length : {clip_seconds} seconds  ({len(song_clip):,} samples)")
+    print()
+    #print("Playing the original clip:")
+    #display(Audio(song_clip, rate=sr_song))
+else:
+    print("No file uploaded. Please re-run this cell and upload a .wav file.")</code></pre>
+</details>
+
+<h2 id="waveform">Step 6.2: Look at the waveform</h2>
+
+<p>Before any mathematics, let's look at what the sound <em>looks like</em> as a function of time. Real audio is much messier than the synthetic tones from Section 3, but it is still, at every moment, just a number representing air pressure.</p>
+
+<p class="waiting">Choose a clip in Step 6.1 to see its waveform here.</p>
+<div class="needs-clip" hidden>
+  <section class="box"><div class="body">
+    <p class="plot-title" id="full-title"></p>
+    <div id="plot-full"></div>
+    <p class="plot-title">Zoomed in: first 30 ms</p>
+    <div id="plot-zoom"></div>
+  </div></section>
+</div>
+
+<details class="code"><summary>See the Python code (optional)</summary>
+<p class="soft small">This is the original code from the Colab notebook, for the curious. You never need to run or change it.</p>
+<pre><code># STEP 6.2 — PLOT THE WAVEFORM
+# Nothing to change here — just run it!
+
+ms_to_show = 30
+
+samples_to_show = int(ms_to_show / 1000 * sr_song)
+
+fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(12, 5))
+
+# Top: full 3-second clip
+ax1.plot(t_song, song_clip, color='steelblue', linewidth=0.4, alpha=0.8)
+ax1.set_title(f'Full clip — {clip_seconds} seconds')
+ax1.set_xlabel('Time (seconds)')
+ax1.set_ylabel('Amplitude')
+
+# Bottom: first 30 ms zoomed in
+ax2.plot(t_song[:samples_to_show] * 1000, song_clip[:samples_to_show],
+         color='darkorange', linewidth=1.5)
+ax2.set_title(f'Zoomed in — first {ms_to_show} ms')
+ax2.set_xlabel('Time (milliseconds)')
+ax2.set_ylabel('Amplitude')
+
+plt.suptitle(f'Waveform of: {song_filename}', fontsize=12)
+plt.tight_layout()
+plt.show()</code></pre>
+</details>
+
+<section class="box talk">
+  <header>Discuss with your group</header>
+  <div class="body">
+    <p>Does the zoomed waveform look like a simple sine wave?</p>
+    <details><summary>Check your answer</summary>
+      <p>It shouldn't: it is a sum of thousands of sine waves at different frequencies.</p>
+    </details>
+  </div>
+</section>
+
+<h2 id="spectrum">Step 6.3: Compute and plot the Fourier spectrum</h2>
+
+<p>Now apply the FFT to find the amplitude of every frequency component: the “recipe” of your clip.</p>
+
+<p>Recall from Section 2 that each coefficient $b_n$ is computed by:</p>
+
+$$b_n = \frac{1}{\pi}\int_{-\pi}^{\pi} g(t)\sin(nt)\, dt$$
+
+<p>The FFT does this for <em>all</em> $n$ simultaneously: millions of integrals in a fraction of a second. The result is a list of amplitudes, one for each frequency.</p>
+
+<p class="waiting">Choose a clip in Step 6.1 to see its spectrum here.</p>
+<div class="needs-clip" hidden>
+  <section class="box"><div class="body">
+    <p class="plot-title">Fourier spectrum: the sine wave recipe</p>
+    <div id="plot-spectrum"></div>
+    <details><summary>Show the 10 largest Fourier coefficients</summary>
+      <div class="table-wrap"><table>
+        <thead><tr><th class="num">Frequency</th><th class="num">Amplitude</th></tr></thead>
+        <tbody id="top-ten"></tbody>
+      </table></div>
+    </details>
+  </div></section>
+</div>
+
+<details class="code"><summary>See the Python code (optional)</summary>
+<p class="soft small">This is the original code from the Colab notebook, for the curious. You never need to run or change it.</p>
+<pre><code># STEP 6.3 — COMPUTE THE FOURIER SPECTRUM
+# Nothing to change here — just run it!
+
+freq_display_max = 8000
+
+N_song    = len(song_clip)
+fft_song  = np.fft.rfft(song_clip)
+freqs_song = np.fft.rfftfreq(N_song, 1 / sr_song)
+amps_song  = np.abs(fft_song) / N_song
+
+# Sort frequencies by amplitude to find the dominant ones
+top_idx   = np.argsort(amps_song)[::-1][:10]
+top_freqs = freqs_song[top_idx]
+top_amps  = amps_song[top_idx]
+
+mask_disp = freqs_song &lt;= freq_display_max
+
+fig, ax = plt.subplots(figsize=(12, 4))
+ax.fill_between(freqs_song[mask_disp], amps_song[mask_disp], alpha=0.25, color='steelblue')
+ax.plot(freqs_song[mask_disp], amps_song[mask_disp], color='steelblue', linewidth=0.8)
+ax.set_xlabel('Frequency (Hz)')
+ax.set_ylabel('Amplitude (Fourier coefficient $b_n$)')
+ax.set_title(f'Fourier Spectrum of "{song_filename}" — the sine wave recipe')
+plt.tight_layout()
+plt.show()
+
+print("Top 10 frequency components (largest Fourier coefficients):")
+print(f"  {'Frequency (Hz)':&gt;16}  |  {'Amplitude':&gt;10}")
+print("  " + "-" * 34)
+for f, a in sorted(zip(top_freqs, top_amps), key=lambda x: -x[1]):
+    print(f"  {f:&gt;16.1f}  |  {a:&gt;10.6f}")
+
+print()</code></pre>
+</details>
+
+<section class="box talk">
+  <header>Discuss with your group</header>
+  <div class="body">
+    <p>Where are most of the frequencies concentrated: low or high frequencies? What does that tell you about the sound?</p>
+  </div>
+</section>
+
+<h2 id="game">Step 6.4: Reconstruct from partial sums. Can you guess the song?</h2>
+
+<p>Here is the key idea from Section 2 applied to a real sound.</p>
+
+<p>The FFT gives us a list of coefficients: amplitudes $b_n$ for each frequency $f_n$. To reconstruct the sound, we add the sine waves back:</p>
+
+$$\widehat{g}(t) = \sum_{n \,:\, f_n \leq f_{\text{cutoff}}} b_n \sin(2\pi f_n t)$$
+
+<p>If we include <strong>all</strong> components, we recover the original exactly. If we include only the $K\%$ of components with the <strong>lowest</strong> frequencies, we get an approximation. This is exactly a <strong>low-pass filter</strong>: a hard cutoff in frequency, with no regard for how large each coefficient is.</p>
+
+<p><strong>The game:</strong> each stop on the slider reconstructs the clip keeping only the first $K\%$ of components. So at $K = 10\%$, you keep the 10% of sine waves with the lowest frequencies and discard the other 90%. Start at 1% and work your way up. Record the minimum percentage at which you can recognize the original.</p>
+
+<p class="waiting">Choose a clip in Step 6.1 to start the game.</p>
+<div class="needs-clip" hidden>
+  <section class="box listen">
+    <header>Listen: the music recognition game</header>
+    <div class="body">
+      <p><strong>Before you listen, write down your prediction.</strong> How many of the sine waves do you think you need to recognize the song?</p>
+      <p><label for="prediction">Your prediction:</label> <input type="number" id="prediction" min="1" max="100" step="1" inputmode="numeric"> % of components</p>
+      <div class="control">
+        <div class="row"><label for="level">Lowest $K\%$ of sine waves kept</label><output id="level-out" for="level"></output></div>
+        <input type="range" id="level" min="0" max="9" step="1" value="0">
+        <div class="stops" id="stops" aria-hidden="true"></div>
+      </div>
+      <div class="actions">
+        <button class="play" id="play" type="button" disabled><span class="play-text">Play</span></button>
+        <span id="play-hint" class="soft small">Enter a prediction first.</span>
+      </div>
+      <p class="readout" id="kept"></p>
+      <div id="recognize" hidden>
+        <p>Can you recognize the original?</p>
+        <div class="chips"><button class="chip" type="button" data-answer="No">Not yet</button><button class="chip" type="button" data-answer="Yes">Yes</button></div>
+      </div>
+      <p class="plot-title">Waveform (first 30 ms)</p>
+      <div id="plot-recon-wave"></div>
+      <p class="plot-title">Spectrum: which components were kept</p>
+      <div id="plot-recon-spectrum"></div>
+      <p class="soft small">Playback volume is evened out between levels, so quiet reconstructions are still easy to hear.</p>
+    </div>
+  </section>
+
+  <h3 id="results">Your results</h3>
+  <p>The table fills in as you play. Add notes about what you heard, then copy it into your report. It is saved in this browser only, so your group members won't see it on their own computers.</p>
+  <div class="table-wrap">
+    <table class="results" id="results-table">
+      <thead><tr><th class="num">% of frequencies kept</th><th class="num"># of sine waves</th><th>Recognizable?</th><th>Notes</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+  <div class="actions">
+    <button class="plain" id="copy" type="button">Copy table for your report</button>
+    <button class="plain" id="clear" type="button">Clear this table</button>
+    <span id="copy-status" role="status" class="small"></span>
+  </div>
+</div>
+
+<details class="code"><summary>See the Python code (optional)</summary>
+<p class="soft small">This is the original code from the Colab notebook, for the curious. You never need to run or change it.</p>
+<pre><code># STEP 6.4 — RECONSTRUCT USING DIFFERENT PERCENTAGES OF FREQUENCY COMPONENTS
+# Run this cell once to set up the reconstruction function.
+# Then use the cells below to listen at each percentage level.
+# Nothing to change here — just run it!
+
+def reconstruct_top_percent(fft_coeffs, freqs, sr, pct, n_samples):
+    """
+    Reconstruct audio keeping only the top pct% of components by amplitude |b_n|.
+    These are the most dominant sine waves in the Fourier series.
+    Returns the reconstructed waveform and the number of components kept.
+    """
+    total_components = len(fft_coeffs)
+    n_keep = max(1, int(np.round(pct / 100 * total_components)))
+
+    # Sort components from largest to smallest amplitude |b_n|
+    amplitudes = np.abs(fft_coeffs)
+    sorted_idx = np.argsort(amplitudes)[::-1]
+
+    # Keep only the top n_keep components — zero out the rest
+    mask = np.zeros(total_components, dtype=bool)
+    mask[sorted_idx[:n_keep]] = True
+    fft_filtered = fft_coeffs * mask
+
+    # Reconstruct via inverse FFT
+    reconstructed = np.fft.irfft(fft_filtered, n=n_samples)
+    reconstructed = 0.9 * reconstructed / (np.abs(reconstructed).max() + 1e-9)
+
+    return reconstructed, n_keep
+
+def reconstruct_lowest_freq(fft_coeffs, freqs, sr, pct, n_samples):
+    """
+    Keep the lowest pct% of frequency components (low-pass filter).
+    np.fft.rfft returns coefficients in order from lowest to highest frequency,
+    so we simply keep the first n_keep entries — no sorting needed.
+    """
+    total_components = len(fft_coeffs)
+    n_keep = max(1, int(np.round(pct / 100 * total_components)))
+
+    # Keep only the first n_keep entries (lowest frequencies)
+    fft_filtered = fft_coeffs.copy()
+    fft_filtered[n_keep:] = 0
+
+    reconstructed = np.fft.irfft(fft_filtered, n=n_samples)
+    reconstructed = 0.9 * reconstructed / (np.abs(reconstructed).max() + 1e-9)
+    return reconstructed, n_keep
+
+def plot_reconstruction(original, recon, sr, pct, n_keep, total_components, method='amplitude'):
+    t_plot = np.linspace(0, len(original) / sr, len(original))
+    ms30   = int(0.03 * sr)
+
+    color  = 'steelblue' if method == 'amplitude' else 'mediumseagreen'
+    label  = f'By amplitude ({pct}%)' if method == 'amplitude' else f'By frequency ({pct}%)'
+
+    fig, axes = plt.subplots(1, 2, figsize=(12, 3))
+
+    axes[0].plot(t_plot[:ms30] * 1000, original[:ms30],
+                 color='lightgray', linewidth=1.5, label='Original', zorder=1)
+    axes[0].plot(t_plot[:ms30] * 1000, recon[:ms30],
+                 color=color, linewidth=1.5, label='Reconstruction', zorder=2, alpha=0.85)
+    axes[0].set_xlabel('Time (ms)')
+    axes[0].set_ylabel('Amplitude')
+    axes[0].set_title('Waveform — first 30 ms')
+    axes[0].legend(fontsize=9)
+
+    recon_fft  = np.fft.rfft(recon)
+    recon_amps = np.abs(recon_fft) / len(recon)
+    orig_fft   = np.fft.rfft(original)
+    orig_amps  = np.abs(orig_fft) / len(original)
+    f_axis     = np.fft.rfftfreq(len(original), 1 / sr)
+    disp       = f_axis &lt;= 8000
+
+    axes[1].fill_between(f_axis[disp], orig_amps[disp], alpha=0.2, color='lightgray', label='Original')
+    axes[1].fill_between(f_axis[disp], recon_amps[disp], alpha=0.35, color=color, label='Reconstruction')
+    axes[1].set_xlabel('Frequency (Hz)')
+    axes[1].set_ylabel('Amplitude $|b_n|$')
+    axes[1].set_title('Spectrum — which components were kept')
+    axes[1].legend(fontsize=9)
+
+    method_label = 'largest $|b_n|$' if method == 'amplitude' else 'lowest frequencies'
+    fig.suptitle(
+        f'Reconstruction: {method_label}, {pct}%  '
+        f'({n_keep:,} of {total_components:,} sine waves)',
+        fontsize=11
+    )
+    plt.tight_layout()
+    plt.show()
+
+
+print("✓ Reconstruction functions ready. Run the cells below to listen at each level.")
+print(f"  Total frequency components (i.e. the number of sine waves) in your clip: {len(fft_song):,}")
+
+
+# LISTEN: LOWEST 5% OF FREQUENCY COMPONENTS
+pct = 5
+recon_f, n_keep_f = reconstruct_lowest_freq(fft_song, freqs_song, sr_song, pct, N_song)
+plot_reconstruction(song_clip, recon_f, sr_song, pct, n_keep_f, len(fft_song), method='frequency')
+print(f"Keeping {n_keep_f:,} of {len(fft_song):,} components (lowest {pct}% of frequencies)")
+print("Playing reconstruction:")
+display(Audio(recon_f, rate=sr_song))
+print()
+print("Can you recognise the original? Write your answer: __________")</code></pre>
+</details>
+
+<section class="box talk" id="reflection">
+  <header>Discuss with your group: reflection on the game</header>
+  <div class="body">
+    <ol>
+      <li><p><strong>Your threshold.</strong> At what percentage did the clip first become recognizable to you? Was this higher or lower than your original prediction?</p></li>
+      <li><p><strong>Connecting to partial sums.</strong> In Section 2 you <a href="section-2.html#partial-sums">watched partial sums of $g(t)=t$ converge</a> as you added more terms. How is what you're doing here the same idea?</p></li>
+      <li><p><strong>What does the spectrum tell you?</strong> Here you kept the lowest $K\%$ of components <em>by frequency</em> $|f_n|$. Would the result sound the same if instead you kept the top $K\%$ <em>by amplitude</em> $|b_n|$, that is, just the top $K\%$ of amplitudes regardless of their frequencies? What is the difference between the two approaches?</p></li>
+      <li><p><strong>A thought experiment.</strong> Imagine a sound dominated by a sine wave at a single high frequency (e.g. a flute playing a very high note). Can you still reconstruct the sound using the lowest 10% of frequencies of the spectrum? What does this tell you about the limitations of a low-pass filter?</p></li>
+    </ol>
+  </div>
+</section>
+
+<h2>Applications everywhere</h2>
+
+<p>MP3/AAC compression, JPEG images, MRI scanners, noise-canceling headphones, radio transmission, earthquake seismology, and quantum mechanics all depend on this idea.</p>
+
+<h2>You've reached the end</h2>
+
+<p>Next, put your report together. The front page lists <a href="index.html#turn-in">the four parts to turn in</a>.</p>
+
+  <nav class="pager" aria-label="Previous and next section">
+    <a class="prev" href="section-5.html"><span>Previous</span>Section 5: Filtering</a>
+    <a class="next" href="index.html#turn-in"><span>Finish</span>What you will turn in</a>
+  </nav>
+</main>
+
+<footer class="site">
+  <p>Created by Dr. Pepper Yitong Huang at Smith College. These notes are free to reuse and adapt for educational context. Feedback and suggestions on how to improve these materials are welcome: <a href="mailto:yhuang86@smith.edu">yhuang86@smith.edu</a>.</p>
+</footer>
+<script src="assets/js/fourier.js"></script>
+<script src="assets/js/sound.js"></script>
+<script src="assets/js/plot.js"></script>
+<script src="assets/js/section-6.js"></script>
+</body>
+</html>

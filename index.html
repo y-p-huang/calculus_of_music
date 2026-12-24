@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculus of Music</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M2 16C7-4 11-4 16 16S25 36 30 16' fill='none' stroke='%23257de0' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" integrity="sha384-n8MVd4RsNIU0tAv4ct0nTaAbDJwPJzDEaqSD1odI+WdtXRGWt2kTvGFasHpSy3SV" crossorigin="anonymous">
+<link rel="stylesheet" href="assets/css/style.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js" integrity="sha384-XjKyOOlGwcjNTAIQHIpgOno0Hl1YQqzUOEleOLALmuqehneUG+vnGctmUb0ZY0l8" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" integrity="sha384-+VBxd3r6XgURycqtZ117nYw44OOcIax56Z4dCRWbxyPt0Koah1uHoK0o4+/RRE05" crossorigin="anonymous"></script>
+<script defer src="assets/js/math.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="keys-wrap">
+  <nav class="keys" aria-label="Project pages">
+    <a href="index.html" aria-current="page"><span class="n">Start</span><span class="t">Guidelines</span></a>
+    <a href="section-1.html"><span class="n">1</span><span class="t">Sine waves</span></a>
+    <a href="section-2.html"><span class="n">2</span><span class="t">Coefficients</span></a>
+    <a href="section-3.html"><span class="n">3</span><span class="t">Messy waves</span></a>
+    <a href="section-4.html"><span class="n">4</span><span class="t">Spectrum</span></a>
+    <a href="section-5.html"><span class="n">5</span><span class="t">Filtering</span></a>
+    <a href="section-6.html"><span class="n">6</span><span class="t">Your audio</span></a>
+  </nav>
+</div>
+
+<main id="main">
+<h1>Calculus of Music</h1>
+
+<p class="lede">You've spent weeks studying infinite series: adding up infinitely many terms to converge to something meaningful. You've seen how even a complicated function like $e^x$ or $\sin(x)$ can be expressed as an infinite sum of simple polynomial terms (Taylor series).</p>
+
+<p>This project explores a beautiful cousin of that idea:</p>
+
+<blockquote>Any sound (a piano note, a spoken word, a bird call) can be written as an infinite sum of simple sine waves.</blockquote>
+
+<p>This is called <strong>Fourier decomposition</strong>, named after the mathematician Joseph Fourier (1768–1830). Just as a Taylor series gives you the “polynomial representation” for a function, a Fourier series gives you the <strong>“sine wave representation”</strong> for a sound.</p>
+
+<p>You do <strong>not</strong> need to know how Fourier series are computed; that's a topic for a later course. What you <em>will</em> develop is a deep intuition for <em>why</em> this is possible and <em>what it means</em>.</p>
+
+<h2 id="turn-in">What you will turn in</h2>
+
+<!-- ============ EDIT DUE DATES HERE ============
+     Replace the words "Due date to be announced" below,
+     for example with:  Due Thursday, November 19          -->
+<div class="due">
+  <div>
+    <h3>Draft</h3>
+    <p class="when">Due date to be announced</p>
+    <p>Your progress on <a href="section-2.html">Section 2</a>.</p>
+  </div>
+  <div>
+    <h3>Final report</h3>
+    <p class="when">Due date to be announced</p>
+    <p>A separate document with the four parts below.</p>
+  </div>
+</div>
+<!-- ============ END OF DUE DATES ============ -->
+
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Part of the final report</th><th>What goes in it</th><th class="num">Points</th></tr></thead>
+  <tbody>
+    <tr>
+      <td><strong>1. Narrative</strong></td>
+      <td>
+        <p>A narrative tying everything together:</p>
+        <ul>
+          <li>a dynamic introduction describing how amplitude, frequency, and phase in a sine wave connect to sound audibly</li>
+          <li>your thoughts on how calculus is connected to the sound you hear in everyday life</li>
+          <li>your results from the music recognition game in <a href="section-6.html#game">Section 6</a></li>
+        </ul>
+      </td>
+      <td class="num">40</td>
+    </tr>
+    <tr>
+      <td><strong>2. Technical Appendix</strong></td>
+      <td>The mathematical derivations for the tasks in <a href="section-2.html">Section 2</a>.</td>
+      <td class="num">40</td>
+    </tr>
+    <tr>
+      <td><strong>3. Reflection</strong></td>
+      <td>What did you learn from this project? If you could offer advice, either to me for running this project in the future, or to students just starting it, what would you say?</td>
+      <td class="num">10</td>
+    </tr>
+    <tr>
+      <td><strong>4. Collaboration</strong></td>
+      <td>A collaboration statement detailing the contributions each member of your group made to the project.</td>
+      <td class="num">10</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<h2 id="how">How this site works</h2>
+
+<p>Work through the six sections in order, using the piano keys at the top of every page. Each section begins with a list of your tasks. Tasks come in three kinds, always in the same colors:</p>
+
+<dl class="legend-list">
+  <dt><span class="tag math">Math task</span></dt>
+  <dd>A derivation to work out on paper. All four are in Section 2.</dd>
+  <dt><span class="tag talk">Discuss</span></dt>
+  <dd>Questions to talk through with your group. Take notes, because they feed into your report.</dd>
+  <dt><span class="tag listen">Listen</span></dt>
+  <dd>Sounds to play and sliders to drag. There is nothing to break, so explore.</dd>
+</dl>
+
+<p>You don't need any programming experience. The original computer code is tucked away behind links that say “See the Python code.” Opening them is optional.</p>
+
+<p>Headphones help, especially in Sections 5 and 6. Start with your volume low. If you hear nothing on a phone, check that it isn't on silent.</p>
+
+<h2 id="sections">The six sections</h2>
+
+<ol class="sections">
+  <li>
+    <h3><a href="section-1.html">1. What Is a Sine Wave?</a></h3>
+    <p>Change a wave's amplitude, frequency, and phase, and hear what each one does.</p>
+    <div class="chips"><span class="tag listen">Listen</span><span class="tag talk">Discuss: 4 questions</span></div>
+  </li>
+  <li>
+    <h3><a href="section-2.html">2. Where Do the Coefficients Come From?</a></h3>
+    <p>Derive the formula that finds the amplitude of each sine wave in a sum.</p>
+    <div class="chips"><span class="tag math">Math tasks: 2.1, 2.2, 2.3, 2.4</span></div>
+  </li>
+  <li>
+    <h3><a href="section-3.html">3. Real Sound Is a Messy Wave</a></h3>
+    <p>Hear an instrument-like tone and look closely at its waveform.</p>
+    <div class="chips"><span class="tag listen">Listen</span><span class="tag talk">Discuss: 2 questions</span></div>
+  </li>
+  <li>
+    <h3><a href="section-4.html">4. The Fourier Spectrum: Reading the “Recipe”</a></h3>
+    <p>See which sine waves are hiding inside that tone.</p>
+    <div class="chips"><span class="tag listen">Listen</span></div>
+  </li>
+  <li>
+    <h3><a href="section-5.html">5. Filtering: Keeping Only Some Waves</a></h3>
+    <p>Remove the high-frequency waves and hear the difference.</p>
+    <div class="chips"><span class="tag listen">Listen</span></div>
+  </li>
+  <li>
+    <h3><a href="section-6.html">6. Putting It All Together: Your Own Audio</a></h3>
+    <p>Play the music recognition game: how few sine waves do you need to recognize a real recording?</p>
+    <div class="chips"><span class="tag listen">Listen</span><span class="tag talk">Discuss: 6 questions</span></div>
+  </li>
+</ol>
+
+<p><a class="go" href="section-1.html">Start Section 1</a></p>
+</main>
+
+<footer class="site">
+  <p>Created by Dr. Pepper Yitong Huang at Smith College. These notes are free to reuse and adapt for educational context. Feedback and suggestions on how to improve these materials are welcome: <a href="mailto:yhuang86@smith.edu">yhuang86@smith.edu</a>.</p>
+</footer>
+</body>
+</html>

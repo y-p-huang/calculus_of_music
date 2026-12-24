@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Section 4: The Fourier Spectrum | Calculus of Music</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M2 16C7-4 11-4 16 16S25 36 30 16' fill='none' stroke='%23257de0' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" integrity="sha384-n8MVd4RsNIU0tAv4ct0nTaAbDJwPJzDEaqSD1odI+WdtXRGWt2kTvGFasHpSy3SV" crossorigin="anonymous">
+<link rel="stylesheet" href="assets/css/style.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js" integrity="sha384-XjKyOOlGwcjNTAIQHIpgOno0Hl1YQqzUOEleOLALmuqehneUG+vnGctmUb0ZY0l8" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" integrity="sha384-+VBxd3r6XgURycqtZ117nYw44OOcIax56Z4dCRWbxyPt0Koah1uHoK0o4+/RRE05" crossorigin="anonymous"></script>
+<script defer src="assets/js/math.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="keys-wrap">
+  <nav class="keys" aria-label="Project pages">
+    <a href="index.html"><span class="n">Start</span><span class="t">Guidelines</span></a>
+    <a href="section-1.html"><span class="n">1</span><span class="t">Sine waves</span></a>
+    <a href="section-2.html"><span class="n">2</span><span class="t">Coefficients</span></a>
+    <a href="section-3.html"><span class="n">3</span><span class="t">Messy waves</span></a>
+    <a href="section-4.html" aria-current="page"><span class="n">4</span><span class="t">Spectrum</span></a>
+    <a href="section-5.html"><span class="n">5</span><span class="t">Filtering</span></a>
+    <a href="section-6.html"><span class="n">6</span><span class="t">Your audio</span></a>
+  </nav>
+</div>
+
+<main id="main">
+<h1>The Fourier Spectrum: Reading the “Recipe”</h1>
+
+<section class="tasks" aria-labelledby="your-tasks">
+  <h2 id="your-tasks">Your tasks in Section 4</h2>
+  <ul>
+    <li><span class="tag listen">Listen</span><span><a href="#spectrum">Compare the waveform and spectrum</a> of the tone from Section 3. There is nothing to hand in.</span></li>
+  </ul>
+</section>
+
+<p>Given a waveform, the <strong>Fast Fourier Transform (FFT)</strong> is an algorithm that computes which sine waves (at which frequencies, with which amplitudes) would combine to produce that waveform.</p>
+
+<p>Think of it like this: if someone handed you a smoothie, you can't immediately tell what fruits went into it. But a skilled chemist could analyze it and say “this is 60% strawberry, 30% banana, 10% mango.” The FFT is the mathematician's version of that chemical analysis, but for sound.</p>
+
+<p>In <a href="section-2.html#task-2-1">Section 2</a>, you saw that sine waves at different frequencies are <em>orthogonal</em> mathematically, and this is the reason you can “project” a sound onto each frequency independently.</p>
+
+<p>The result is a <strong>spectrum</strong>: a graph of <em>frequency vs. amplitude</em> that shows you the “recipe” of the sound.</p>
+
+<section class="box listen" id="spectrum">
+  <header>Listen: the tone from Section 3, and its recipe</header>
+  <div class="body">
+    <div class="actions"><button class="play" id="play" type="button"><span class="play-text">Play the tone</span></button></div>
+    <div class="control">
+      <div class="row"><label for="f">Fundamental frequency</label><output id="f-out" for="f"></output></div>
+      <input type="range" id="f" min="130" max="520" step="1">
+    </div>
+    <div class="chips">
+      <button class="chip" type="button" data-f="261.63">Middle C, 261.63 Hz</button>
+      <button class="chip" type="button" data-f="392">G4, 392 Hz</button>
+      <button class="chip" type="button" data-f="440">A4, 440 Hz</button>
+    </div>
+    <p class="plot-title">Waveform (first 15 ms)</p>
+    <div id="plot-wave"></div>
+    <p class="plot-title">Frequency spectrum (the “recipe”)</p>
+    <div id="plot-spectrum"></div>
+    <h3>The sine waves the FFT found</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th class="num">Frequency</th><th class="num">Amplitude</th><th class="num">Compared with the tallest</th></tr></thead>
+        <tbody id="peaks"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<details class="code"><summary>See the Python code (optional)</summary>
+<p class="soft small">This is the original code from the Colab notebook, for the curious. You never need to run or change it.</p>
+<pre><code># COMPUTE AND PLOT THE FREQUENCY SPECTRUM USING THE FFT
+# This reveals which sine waves make up the sound.
+# Nothing to change here — just run it!
+
+# Compute the FFT
+N   = len(wave)
+fft_vals  = np.fft.rfft(wave)             # compute the transform (real-valued input)
+fft_freqs = np.fft.rfftfreq(N, 1/sample_rate)  # corresponding frequencies in Hz
+fft_amps  = np.abs(fft_vals) / N          # amplitude at each frequency
+
+# Only look at frequencies up to 4000 Hz (beyond that it's inaudible noise)
+freq_limit = 4000
+
+mask = fft_freqs &lt;= freq_limit
+
+fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13, 4))
+
+# Left: waveform snippet
+tmask = t &lt; 0.015
+ax1.plot(t[tmask]*1000, wave[tmask], color='darkorange', linewidth=1.5)
+ax1.set_title('Waveform (first 15 ms)')
+ax1.set_xlabel('Time (ms)')
+ax1.set_ylabel('Amplitude')
+
+# Right: spectrum
+ax2.fill_between(fft_freqs[mask], fft_amps[mask], alpha=0.3, color='steelblue')
+ax2.plot(fft_freqs[mask], fft_amps[mask], color='steelblue', linewidth=1.2)
+ax2.set_title('Frequency Spectrum (the "recipe")')
+ax2.set_xlabel('Frequency (Hz)')
+ax2.set_ylabel('Amplitude')
+
+# Annotate the peaks
+from scipy.signal import find_peaks
+peaks, _ = find_peaks(fft_amps[mask], height=0.005, distance=20)
+peak_freqs = fft_freqs[mask][peaks]
+peak_amps  = fft_amps[mask][peaks]
+
+for freq, amp in zip(peak_freqs[:8], peak_amps[:8]):
+    ax2.annotate(f'{freq:.0f} Hz', xy=(freq, amp),
+                 xytext=(freq + 30, amp + 0.005),
+                 fontsize=8.5, color='navy',
+                 arrowprops=dict(arrowstyle='-&gt;', color='gray', lw=0.8))
+
+plt.suptitle(f'Tone at {fundamental} Hz — waveform vs. spectrum', fontsize=13)
+plt.tight_layout()
+plt.show()
+
+print("Detected peaks (the sine wave components):")
+for freq, amp in sorted(zip(peak_freqs, peak_amps), key=lambda x: -x[1])[:8]:
+    print(f"  {freq:7.1f} Hz — relative amplitude {amp:.4f}")</code></pre>
+</details>
+
+<p><strong>What you're seeing:</strong> Each spike in the spectrum corresponds to one sine wave in the decomposition. The <em>height</em> of the spike tells you the amplitude of that component. The FFT is reading the “recipe” of the sound automatically.</p>
+
+  <nav class="pager" aria-label="Previous and next section">
+    <a class="prev" href="section-3.html"><span>Previous</span>Section 3: Real Sound Is a Messy Wave</a>
+    <a class="next" href="section-5.html"><span>Next</span>Section 5: Filtering</a>
+  </nav>
+</main>
+
+<footer class="site">
+  <p>Created by Dr. Pepper Yitong Huang at Smith College. These notes are free to reuse and adapt for educational context. Feedback and suggestions on how to improve these materials are welcome: <a href="mailto:yhuang86@smith.edu">yhuang86@smith.edu</a>.</p>
+</footer>
+<script src="assets/js/fourier.js"></script>
+<script src="assets/js/sound.js"></script>
+<script src="assets/js/plot.js"></script>
+<script src="assets/js/tone.js"></script>
+</body>
+</html>

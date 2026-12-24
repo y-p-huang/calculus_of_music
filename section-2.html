@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Section 2: Where Do the Coefficients Come From? | Calculus of Music</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M2 16C7-4 11-4 16 16S25 36 30 16' fill='none' stroke='%23257de0' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" integrity="sha384-n8MVd4RsNIU0tAv4ct0nTaAbDJwPJzDEaqSD1odI+WdtXRGWt2kTvGFasHpSy3SV" crossorigin="anonymous">
+<link rel="stylesheet" href="assets/css/style.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js" integrity="sha384-XjKyOOlGwcjNTAIQHIpgOno0Hl1YQqzUOEleOLALmuqehneUG+vnGctmUb0ZY0l8" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" integrity="sha384-+VBxd3r6XgURycqtZ117nYw44OOcIax56Z4dCRWbxyPt0Koah1uHoK0o4+/RRE05" crossorigin="anonymous"></script>
+<script defer src="assets/js/math.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="keys-wrap">
+  <nav class="keys" aria-label="Project pages">
+    <a href="index.html"><span class="n">Start</span><span class="t">Guidelines</span></a>
+    <a href="section-1.html"><span class="n">1</span><span class="t">Sine waves</span></a>
+    <a href="section-2.html" aria-current="page"><span class="n">2</span><span class="t">Coefficients</span></a>
+    <a href="section-3.html"><span class="n">3</span><span class="t">Messy waves</span></a>
+    <a href="section-4.html"><span class="n">4</span><span class="t">Spectrum</span></a>
+    <a href="section-5.html"><span class="n">5</span><span class="t">Filtering</span></a>
+    <a href="section-6.html"><span class="n">6</span><span class="t">Your audio</span></a>
+  </nav>
+</div>
+
+<main id="main">
+<h1>Where Do the Coefficients Come From?</h1>
+
+<section class="tasks" aria-labelledby="your-tasks">
+  <h2 id="your-tasks">Your tasks in Section 2</h2>
+  <ul>
+    <li><span class="tag math">Math task</span><span><a href="#task-2-1">2.1 The orthogonality integral</a></span></li>
+    <li><span class="tag math">Math task</span><span><a href="#task-2-2">2.2 Sine and cosine are also orthogonal to each other</a></span></li>
+    <li><span class="tag math">Math task</span><span><a href="#task-2-3">2.3 Deriving the Fourier sine coefficients</a></span></li>
+    <li><span class="tag math">Math task</span><span><a href="#task-2-4">2.4 A concrete example: $g(t) = t$</a></span></li>
+  </ul>
+</section>
+
+<p>Work these out on paper. Your progress here is your <strong>draft</strong>, and the finished derivations are the <strong>Technical Appendix</strong> of your report (40 points).</p>
+
+<p>In Section 1 we saw that $A$, $f$, and $\phi$ completely describe one sine wave. Now suppose a sound is a <em>sum</em> of many sine waves:</p>
+
+$$g(t) = b_1\sin(t) + b_2\sin(2t) + b_3\sin(3t) + \cdots = \sum_{n=1}^{\infty} b_n \sin(nt)$$
+
+<p>The $b_n$ are the <strong>Fourier sine coefficients</strong>: the amplitudes of each individual sine wave in the recipe. The central question is:</p>
+
+<blockquote>Given a function $g(t)$, how do we <em>find</em> the $b_n$?</blockquote>
+
+<p>The answer rests on a remarkable property of sine functions called <strong>orthogonality</strong>. You will derive it yourself in the steps below.</p>
+
+<h2>Step 2.1: The orthogonality integral</h2>
+
+<p>We call two functions $g(x)$ and $h(x)$ <strong>orthogonal</strong> on $a\leq x\leq b$ if</p>
+
+$$\int_a^b g(x) h(x)\,dx = 0.$$
+
+<section class="box math" id="task-2-1">
+  <header>Math task 2.1 <small>On paper, for your draft and Technical Appendix</small></header>
+  <div class="body">
+    <p>Assume $m$ and $n$ are positive integers. Show that</p>
+    $$\int_{-\pi}^{\pi} \sin(mt)\sin(nt)\, dt = \begin{cases} 0 & \text{if } m \neq n \\ \pi & \text{if } m = n \end{cases}$$
+    <p>using the product-to-sum identity:</p>
+    $$\sin(mt)\sin(nt) = \frac{1}{2}\bigl[\cos((m-n)t) - \cos((m+n)t)\bigr]$$
+    <details><summary>Hint for 2.1</summary>
+      <p>Substitute this identity into the integral, then integrate each cosine term. What is $\int_{-\pi}^{\pi} \cos(kt)\, dt$ for any nonzero integer $k$? What happens when $k = 0$?</p>
+    </details>
+  </div>
+</section>
+
+<p>This demonstrates that sine waves at different frequencies are <em>orthogonal</em> to each other mathematically.</p>
+
+<h2>Step 2.2: Sine and cosine are also orthogonal to each other</h2>
+
+<p>We also need to know what happens when we mix sine and cosine.</p>
+
+<section class="box math" id="task-2-2">
+  <header>Math task 2.2 <small>On paper, for your draft and Technical Appendix</small></header>
+  <div class="body">
+    <p>Show</p>
+    $$\int_{-\pi}^{\pi} \sin(mt)\cos(nt)\, dt = 0 \quad \text{for all integers } m, n$$
+    <details><summary>Hint for 2.2</summary>
+      <p>What kind of function is $\sin(mt)$, even or odd? What about $\cos(nt)$? What is the product of an odd and an even function? And what do you know about integrating that type of function over a symmetric interval $[-\pi, \pi]$?</p>
+    </details>
+  </div>
+</section>
+
+<h2>Step 2.3: Deriving the Fourier sine coefficients</h2>
+
+<p>Now you have everything you need. Suppose a function can be written as a sine series on $[-\pi, \pi]$:</p>
+
+$$g(t) = \sum_{n=1}^{\infty} b_n \sin(nt)$$
+
+<p>To isolate one specific coefficient $b_m$, multiply both sides by $\sin(mt)$ and integrate over $[-\pi, \pi]$:</p>
+
+$$\int_{-\pi}^{\pi} g(t)\sin(mt)\, dt = \int_{-\pi}^{\pi} \left[\sum_{n=1}^{\infty} b_n \sin(nt)\right] \sin(mt)\, dt$$
+
+<section class="box math" id="task-2-3">
+  <header>Math task 2.3 <small>On paper, for your draft and Technical Appendix</small></header>
+  <div class="body">
+    <p>Derive</p>
+    $$\boxed{b_n = \frac{1}{\pi}\int_{-\pi}^{\pi} g(t)\sin(nt)\, dt}$$
+    <details><summary>Hint for 2.3</summary>
+      $$\int_{-\pi}^{\pi} \left[\sum_{n=1}^{\infty} b_n \sin(nt)\right] \sin(mt)\, dt = \sum_{n=1}^{\infty}\int_{-\pi}^{\pi} b_n \sin(nt) \sin(mt)\, dt$$
+      <p>Also, using the orthogonality from Step 2.1 will leave only one term surviving.</p>
+    </details>
+  </div>
+</section>
+
+<h2>Step 2.4: A concrete example, the Fourier sine series of $g(t) = t$</h2>
+
+<p>Let's apply the formula to $g(t) = t$ on $[-\pi, \pi]$.</p>
+
+<section class="box math" id="task-2-4">
+  <header>Math task 2.4 <small>On paper, for your draft and Technical Appendix</small></header>
+  <div class="body">
+    <p>Show the Fourier coefficients for $g(t)=t$ are</p>
+    $$b_n = \frac{2(-1)^{n+1}}{n}.$$
+  </div>
+</section>
+
+<p>So the full series is:</p>
+
+$$t = 2\sin t - \frac{2}{2}\sin 2t + \frac{2}{3}\sin 3t - \frac{2}{4}\sin 4t + \cdots = 2\sum_{n=1}^{\infty} \frac{(-1)^{n+1}}{n}\sin(nt)$$
+
+<h2 id="partial-sums">Watch the partial sums converge</h2>
+
+<p>Drag the slider to add one more sine wave at a time. There is nothing to hand in here, but remember this picture: you will need it for a question in Section 6.</p>
+
+<section class="box">
+  <div class="body">
+    <div class="control">
+      <div class="row"><label for="N">Number of sine waves $N$</label><output id="N-out" for="N"></output></div>
+      <input type="range" id="N" min="1" max="20" step="1" value="1">
+    </div>
+    <div class="chips" id="N-chips"></div>
+    <div id="plot"></div>
+    <div id="sum"></div>
+    <p class="soft small">Notice that the fit improves in the interior as $N$ grows.</p>
+  </div>
+</section>
+
+<details class="code"><summary>See the Python code (optional)</summary>
+<p class="soft small">This is the original code from the Colab notebook, for the curious. You never need to run or change it.</p>
+<pre><code># PLOT PARTIAL SUMS OF THE FOURIER SINE SERIES FOR f(x) = x
+# Each panel adds one more term and shows how the approximation improves.
+# Nothing to change here — just run it!
+
+from scipy import integrate
+
+terms_to_show = [1, 2, 3, 5, 10, 20]  # ← CHANGE THIS: which partial sums to display
+
+x = np.linspace(-np.pi, np.pi, 1000)
+
+n_panels = len(terms_to_show)
+fig, axes = plt.subplots(1, n_panels, figsize=(3.2 * n_panels, 4), sharey=True)
+
+colors = plt.cm.viridis(np.linspace(0.15, 0.85, n_panels))
+
+for ax, N, color in zip(axes, terms_to_show, colors):
+    # Partial sum: S_N(t) = sum_{n=1}^{N}  2*(-1)^(n+1)/n * sin(nt)
+    S_N = sum(2 * (-1)**(n + 1) / n * np.sin(n * x) for n in range(1, N + 1))
+
+    ax.plot(x, x, color='lightgray', linewidth=2.5, label='g(t) = t', zorder=1)
+    ax.plot(x, S_N, color=color, linewidth=2, label=f'$S_{{{N}}}(t)$', zorder=2)
+    ax.axhline(0, color='whitesmoke', linewidth=0.8)
+    ax.axvline(0, color='whitesmoke', linewidth=0.8)
+    ax.set_xlim(-np.pi, np.pi)
+    ax.set_ylim(-np.pi - 0.5, np.pi + 0.5)
+    ax.set_xticks([-np.pi, 0, np.pi])
+    ax.set_xticklabels(['-π', '0', 'π'], fontsize=9)
+    ax.set_title(f'N = {N}', fontsize=11)
+    ax.legend(fontsize=8, loc='upper left')
+
+axes[0].set_ylabel('y')
+fig.suptitle(
+    r'Partial sums $S_N(t) = 2\sum_{n=1}^{N} \frac{(-1)^{n+1}}{n}\sin(nt)$ converging to $g(t)=t$',
+    fontsize=12
+)
+plt.tight_layout()
+plt.show()
+
+print("Gray line = g(t) = t    Colored line = partial sum S_N(t)")
+print()
+print("Notice: the fit improves in the interior as N grows.")</code></pre>
+</details>
+
+  <nav class="pager" aria-label="Previous and next section">
+    <a class="prev" href="section-1.html"><span>Previous</span>Section 1: What Is a Sine Wave?</a>
+    <a class="next" href="section-3.html"><span>Next</span>Section 3: Real Sound Is a Messy Wave</a>
+  </nav>
+</main>
+
+<footer class="site">
+  <p>Created by Dr. Pepper Yitong Huang at Smith College. These notes are free to reuse and adapt for educational context. Feedback and suggestions on how to improve these materials are welcome: <a href="mailto:yhuang86@smith.edu">yhuang86@smith.edu</a>.</p>
+</footer>
+<script src="assets/js/plot.js"></script>
+<script src="assets/js/section-2.js"></script>
+</body>
+</html>

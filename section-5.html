@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Section 5: Filtering | Calculus of Music</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M2 16C7-4 11-4 16 16S25 36 30 16' fill='none' stroke='%23257de0' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" integrity="sha384-n8MVd4RsNIU0tAv4ct0nTaAbDJwPJzDEaqSD1odI+WdtXRGWt2kTvGFasHpSy3SV" crossorigin="anonymous">
+<link rel="stylesheet" href="assets/css/style.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js" integrity="sha384-XjKyOOlGwcjNTAIQHIpgOno0Hl1YQqzUOEleOLALmuqehneUG+vnGctmUb0ZY0l8" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" integrity="sha384-+VBxd3r6XgURycqtZ117nYw44OOcIax56Z4dCRWbxyPt0Koah1uHoK0o4+/RRE05" crossorigin="anonymous"></script>
+<script defer src="assets/js/math.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="keys-wrap">
+  <nav class="keys" aria-label="Project pages">
+    <a href="index.html"><span class="n">Start</span><span class="t">Guidelines</span></a>
+    <a href="section-1.html"><span class="n">1</span><span class="t">Sine waves</span></a>
+    <a href="section-2.html"><span class="n">2</span><span class="t">Coefficients</span></a>
+    <a href="section-3.html"><span class="n">3</span><span class="t">Messy waves</span></a>
+    <a href="section-4.html"><span class="n">4</span><span class="t">Spectrum</span></a>
+    <a href="section-5.html" aria-current="page"><span class="n">5</span><span class="t">Filtering</span></a>
+    <a href="section-6.html"><span class="n">6</span><span class="t">Your audio</span></a>
+  </nav>
+</div>
+
+<main id="main">
+<h1>Filtering: Keeping Only Some Waves</h1>
+
+<section class="tasks" aria-labelledby="your-tasks">
+  <h2 id="your-tasks">Your tasks in Section 5</h2>
+  <ul>
+    <li><span class="tag listen">Listen</span><span><a href="#filter">Drag the cutoff</a> and hear which part of the sound disappears. There is nothing to hand in, but you will use this idea in Section 6.</span></li>
+  </ul>
+</section>
+
+<p>Here's a powerful application. If we can decompose sound into its frequency components, we can <strong>selectively remove some of them</strong> and reconstruct the sound.</p>
+
+<p>This is exactly how:</p>
+<ul>
+  <li>A phone call sounds thin (high frequencies removed)</li>
+  <li>A bass boost works (low frequencies amplified)</li>
+  <li>Noise-canceling headphones work (unwanted frequencies zeroed out)</li>
+</ul>
+
+<p>In mathematical terms: if the full sound is $g(t) = \sum_k A_k \sin(2\pi f_k t)$, a <strong>low-pass filter</strong> keeps only the terms with $f_k \lt f_{\text{cutoff}}$ and discards the rest.</p>
+
+<section class="box listen" id="filter">
+  <header>Listen: before and after a low-pass filter</header>
+  <div class="body">
+    <div class="actions">
+      <button class="play" id="play-original" type="button"><span class="play-text">Play original</span></button>
+      <button class="play" id="play-filtered" type="button"><span class="play-text">Play filtered</span></button>
+    </div>
+    <div class="control">
+      <div class="row"><label for="cutoff">Cutoff frequency</label><output id="cutoff-out" for="cutoff"></output></div>
+      <input type="range" id="cutoff" min="100" max="2500" step="50" value="800">
+      <div class="ends"><span>Keep fewer waves</span><span>Keep more waves</span></div>
+    </div>
+    <div class="chips">
+      <span class="soft small">Try:</span>
+      <button class="chip" type="button" data-cutoff="300">300 Hz</button>
+      <button class="chip" type="button" data-cutoff="600">600 Hz</button>
+      <button class="chip" type="button" data-cutoff="1000">1000 Hz</button>
+      <button class="chip" type="button" data-cutoff="2000">2000 Hz</button>
+    </div>
+    <p class="readout" id="kept"></p>
+    <p class="plot-title">Waveform (first 20 ms)</p>
+    <div id="plot-wave"></div>
+    <p class="plot-title">Spectrum</p>
+    <div id="plot-spectrum"></div>
+  </div>
+</section>
+
+<details class="code"><summary>See the Python code (optional)</summary>
+<p class="soft small">This is the original code from the Colab notebook, for the curious. You never need to run or change it.</p>
+<pre><code># APPLY A LOW-PASS FILTER AND HEAR THE RESULT
+# We zero out all frequency components above the cutoff.
+
+cutoff_hz = 800   # ← CHANGE THIS: try 300, 600, 1000, 2000
+
+# Work in the frequency domain
+fft_vals_filtered = fft_vals.copy()
+
+# Zero out all components above the cutoff frequency
+fft_vals_filtered[fft_freqs &gt; cutoff_hz] = 0
+
+# Reconstruct the filtered wave by inverting the FFT
+wave_filtered = np.fft.irfft(fft_vals_filtered, n=N)
+wave_filtered = 0.9 * wave_filtered / np.abs(wave_filtered).max()
+
+# --- Plot comparison ---
+tmask = t &lt; 0.02
+fig, axes = plt.subplots(2, 2, figsize=(13, 6))
+
+# Original waveform
+axes[0, 0].plot(t[tmask]*1000, wave[tmask], color='darkorange', linewidth=1.5)
+axes[0, 0].set_title('Original waveform')
+axes[0, 0].set_ylabel('Amplitude')
+axes[0, 0].set_xlabel('Time (ms)')
+
+# Filtered waveform
+axes[0, 1].plot(t[tmask]*1000, wave_filtered[tmask], color='mediumseagreen', linewidth=1.5)
+axes[0, 1].set_title(f'Filtered waveform (cutoff = {cutoff_hz} Hz)')
+axes[0, 1].set_ylabel('Amplitude')
+axes[0, 1].set_xlabel('Time (ms)')
+
+# Original spectrum
+axes[1, 0].fill_between(fft_freqs[fft_freqs&lt;=3000],
+                         fft_amps[fft_freqs&lt;=3000], alpha=0.3, color='darkorange')
+axes[1, 0].plot(fft_freqs[fft_freqs&lt;=3000],
+                fft_amps[fft_freqs&lt;=3000], color='darkorange')
+axes[1, 0].axvline(cutoff_hz, color='red', linestyle='--', label=f'Cutoff = {cutoff_hz} Hz')
+axes[1, 0].legend(fontsize=9)
+axes[1, 0].set_title('Original spectrum')
+axes[1, 0].set_ylabel('Amplitude')
+axes[1, 0].set_xlabel('Frequency (Hz)')
+
+# Filtered spectrum
+fft_amps_filtered = np.abs(fft_vals_filtered) / N
+axes[1, 1].fill_between(fft_freqs[fft_freqs&lt;=3000],
+                         fft_amps_filtered[fft_freqs&lt;=3000], alpha=0.3, color='mediumseagreen')
+axes[1, 1].plot(fft_freqs[fft_freqs&lt;=3000],
+                fft_amps_filtered[fft_freqs&lt;=3000], color='mediumseagreen')
+axes[1, 1].axvline(cutoff_hz, color='red', linestyle='--', label=f'Cutoff = {cutoff_hz} Hz')
+axes[1, 1].legend(fontsize=9)
+axes[1, 1].set_title(f'Filtered spectrum (only f ≤ {cutoff_hz} Hz kept)')
+axes[1, 1].set_ylabel('Amplitude')
+axes[1, 1].set_xlabel('Frequency (Hz)')
+
+plt.suptitle('Low-Pass Filtering: before and after', fontsize=13)
+plt.tight_layout()
+plt.show()
+
+print("Original sound:")
+display(Audio(wave, rate=sample_rate))
+print(f"Filtered sound (cutoff = {cutoff_hz} Hz):")
+display(Audio(wave_filtered, rate=sample_rate))</code></pre>
+</details>
+
+<h2>Mathematical reflection</h2>
+
+<p>High-frequency sine waves oscillate rapidly; they contribute sharp changes and fine details to the waveform. When you remove them, you're left with a smoother, more slowly-varying signal. This is the same reason that a partial Taylor sum (a polynomial of low degree) can't capture rapid oscillations: it needs high-power terms for that.</p>
+
+  <nav class="pager" aria-label="Previous and next section">
+    <a class="prev" href="section-4.html"><span>Previous</span>Section 4: The Fourier Spectrum</a>
+    <a class="next" href="section-6.html"><span>Next</span>Section 6: Your Own Audio</a>
+  </nav>
+</main>
+
+<footer class="site">
+  <p>Created by Dr. Pepper Yitong Huang at Smith College. These notes are free to reuse and adapt for educational context. Feedback and suggestions on how to improve these materials are welcome: <a href="mailto:yhuang86@smith.edu">yhuang86@smith.edu</a>.</p>
+</footer>
+<script src="assets/js/fourier.js"></script>
+<script src="assets/js/sound.js"></script>
+<script src="assets/js/plot.js"></script>
+<script src="assets/js/section-5.js"></script>
+</body>
+</html>
