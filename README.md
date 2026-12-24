@@ -2,8 +2,13 @@
 
 A class project site for calculus students: hear sine waves, derive the Fourier
 sine coefficients, and find out how few sine waves it takes to recognize a real
-recording. It is based on the Colab notebook *Calculus of Music* by
-Dr. Pepper Yitong Huang, Smith College.
+recording.
+
+## Acknowledgement
+
+This material was originally created by Dr. Pepper Yitong Huang as a Google
+Colab notebook. It has been adapted into a user-friendly website with the help
+of Claude Code.
 
 ## Publish the site
 
