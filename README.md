@@ -34,7 +34,3 @@ LaTeX between dollar signs, and are typeset by KaTeX, which loads from the web.
 notebook uses: five seconds starting at the midpoint, mixed to one channel.
 Clip 7 is shorter because the original recording is only 4.4 seconds long. To
 swap a clip, replace the file and keep its name.
-
-```
-python3 -m http.server 8000
-```
